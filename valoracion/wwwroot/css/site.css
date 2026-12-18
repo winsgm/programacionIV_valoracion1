@@ -1,0 +1,54 @@
+/* Tamaño de letra base cómodo para lectura en pantalla y celular */
+html, body {
+    font-size: 16px;
+    color: #1f2937;
+}
+
+.barra-cooperativa {
+    background-color: #14532d;
+}
+
+/* Marca roja para campos obligatorios */
+.obligatorio {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+/* Números alineados a la derecha en tablas */
+.numero-tabla {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Tarjeta grande y de alto contraste para que el socio lea su cuota estimada */
+.tarjeta-cuota {
+    background-color: #14532d;
+    color: #ffffff;
+    border: 3px solid #0b331b;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.valor-cuota {
+    font-size: 2.3rem;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+}
+
+/* Resaltar los campos que tienen error */
+.input-validation-error {
+    border: 2px solid #dc2626 !important;
+    background-color: #fef2f2 !important;
+}
+
+.form-control, .form-select {
+    border: 1.5px solid #9ca3af;
+}
+
+.form-check-input {
+    border: 2px solid #4b5563;
+    width: 1.3em;
+    height: 1.3em;
+}

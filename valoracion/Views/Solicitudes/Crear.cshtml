@@ -1,0 +1,208 @@
+@model valoracion.Models.SolicitudCredito
+@{
+    ViewData["Title"] = "Nueva solicitud de crédito";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; Volver al listado</a>
+</div>
+
+<div class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Nueva solicitud de crédito</h1>
+    <p class="text-muted mb-0">
+        Complete los datos del socio y del crédito. Los campos con <span class="obligatorio">*</span> son obligatorios.
+    </p>
+</div>
+
+<form asp-action="Crear" method="post" novalidate>
+    <div class="row g-4">
+        @* Columna izquierda: grupos de campos *@
+        <div class="col-12 col-lg-8">
+
+            @* Grupo 1: Datos del socio *@
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 fw-bold mb-0">1. Datos del socio</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Socio" class="form-label fw-semibold">
+                            Socio <span class="obligatorio">*</span>
+                        </label>
+                        <input asp-for="Socio" type="text" class="form-control form-control-lg"
+                               placeholder="Ej.: Juan Pérez Mamani" />
+                        <div class="form-text">Nombre completo, entre 3 y 60 caracteres.</div>
+                        <span asp-validation-for="Socio" class="text-danger fw-semibold small"></span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="CedulaIdentidad" class="form-label fw-semibold">
+                                Cédula de identidad <span class="obligatorio">*</span>
+                            </label>
+                            <input asp-for="CedulaIdentidad" type="text" inputmode="numeric" class="form-control form-control-lg"
+                                   placeholder="Ej.: 4829103" />
+                            <div class="form-text">Solo números, entre 5 y 8 dígitos (sin puntos ni guiones).</div>
+                            <span asp-validation-for="CedulaIdentidad" class="text-danger fw-semibold small"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="IngresoMensual" class="form-label fw-semibold">
+                                Ingreso mensual (Bs) <span class="obligatorio">*</span>
+                            </label>
+                            <input asp-for="IngresoMensual" type="number" step="0.01" min="0.01" class="form-control form-control-lg"
+                                   placeholder="Ej.: 3500.50" />
+                            <div class="form-text">Mayor que cero, hasta dos decimales. Ej.: 3500.50</div>
+                            <span asp-validation-for="IngresoMensual" class="text-danger fw-semibold small"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Grupo 2: Datos del crédito *@
+            <div class="card shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <h2 class="h5 fw-bold mb-0">2. Datos del crédito solicitado</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="TipoCredito" class="form-label fw-semibold">
+                            Tipo de crédito <span class="obligatorio">*</span>
+                        </label>
+                        <select asp-for="TipoCredito" class="form-select form-select-lg">
+                            <option value="">-- Seleccione una opción --</option>
+                            <option value="Consumo">Consumo</option>
+                            <option value="Vivienda">Vivienda</option>
+                            <option value="Microcrédito">Microcrédito</option>
+                        </select>
+                        <span asp-validation-for="TipoCredito" class="text-danger fw-semibold small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-md-6">
+                            <label asp-for="MontoSolicitado" class="form-label fw-semibold">
+                                Monto solicitado (Bs) <span class="obligatorio">*</span>
+                            </label>
+                            <input asp-for="MontoSolicitado" type="number" step="0.01" min="500" max="50000"
+                                   class="form-control form-control-lg" placeholder="Ej.: 15000"
+                                   oninput="actualizarCuota()" onchange="actualizarCuota()" />
+                            <div class="form-text">Entre Bs 500 y Bs 50,000. Máximo 10 veces el ingreso mensual.</div>
+                            <span asp-validation-for="MontoSolicitado" class="text-danger fw-semibold small"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label asp-for="Plazo" class="form-label fw-semibold">
+                                Plazo (meses) <span class="obligatorio">*</span>
+                            </label>
+                            <input asp-for="Plazo" type="number" step="1" min="6" max="36"
+                                   class="form-control form-control-lg" placeholder="Ej.: 24"
+                                   oninput="actualizarCuota()" onchange="actualizarCuota()" />
+                            <div class="form-text">Número entero entre 6 y 36 meses. Ej.: 12, 24 o 36</div>
+                            <span asp-validation-for="Plazo" class="text-danger fw-semibold small"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label asp-for="Garante" class="form-label fw-semibold">
+                            Garante
+                            <span id="avisoGarante" class="badge bg-secondary ms-1">Opcional hasta Bs 20,000</span>
+                        </label>
+                        <input asp-for="Garante" type="text" class="form-control form-control-lg"
+                               placeholder="Ej.: María Condori Quispe" />
+                        <div class="form-text">Obligatorio solo si el monto solicitado supera Bs 20,000.</div>
+                        <span asp-validation-for="Garante" class="text-danger fw-semibold small"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Columna derecha (y debajo de los datos del crédito en celular): Cuota estimada en grande *@
+        <div class="col-12 col-lg-4">
+            <div class="tarjeta-cuota shadow-sm sticky-lg-top" style="top: 20px;">
+                <div class="small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.5px;">
+                    Para lectura del socio
+                </div>
+                <h2 class="h5 fw-bold mb-3">Cuota estimada mensual</h2>
+
+                <div id="cuotaEstimadaTexto" class="valor-cuota mb-2">Bs 0.00</div>
+                <div id="cuotaDetalleTexto" class="small" style="color: #e5e7eb;">
+                    Ingrese el monto y el plazo para calcular la cuota
+                </div>
+
+                <hr style="border-color: rgba(255,255,255,0.3);" />
+
+                <div class="small" style="color: #f3f4f6;">
+                    <strong>Fórmula:</strong> Monto solicitado dividido entre el plazo en meses.
+                </div>
+            </div>
+        </div>
+
+        @* Grupo 3: Aceptar condiciones y guardar *@
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <div class="form-check mb-3">
+                        <input asp-for="AceptaCondiciones" class="form-check-input" type="checkbox" />
+                        <label asp-for="AceptaCondiciones" class="form-check-label fw-semibold ms-1">
+                            El socio acepta las condiciones de la solicitud de crédito <span class="obligatorio">*</span>
+                        </label>
+                        <span asp-validation-for="AceptaCondiciones" class="text-danger fw-semibold small d-block mt-1"></span>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <button type="submit" class="btn btn-success btn-lg flex-grow-1">
+                            Guardar solicitud
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            Cancelar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function actualizarCuota() {
+            var montoTexto = document.getElementById("MontoSolicitado").value;
+            var plazoTexto = document.getElementById("Plazo").value;
+
+            var monto = parseFloat(montoTexto);
+            var plazo = parseInt(plazoTexto);
+
+            var etiquetaCuota = document.getElementById("cuotaEstimadaTexto");
+            var detalleCuota = document.getElementById("cuotaDetalleTexto");
+            var avisoGarante = document.getElementById("avisoGarante");
+
+            // Cambiar aviso del garante si el monto supera Bs 20,000
+            if (!isNaN(monto) && monto > 20000) {
+                avisoGarante.innerText = "Obligatorio (supera Bs 20,000)";
+                avisoGarante.className = "badge bg-danger ms-1";
+            } else {
+                avisoGarante.innerText = "Opcional hasta Bs 20,000";
+                avisoGarante.className = "badge bg-secondary ms-1";
+            }
+
+            // Calcular cuota estimada mientras el socio y el oficial llenan el formulario
+            if (!isNaN(monto) && monto > 0 && !isNaN(plazo) && plazo > 0) {
+                var cuota = monto / plazo;
+                etiquetaCuota.innerText = "Bs " + cuota.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                detalleCuota.innerText = "Bs " + monto.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + " dividido entre " + plazo + " meses";
+            } else {
+                etiquetaCuota.innerText = "Bs 0.00";
+                detalleCuota.innerText = "Ingrese el monto y el plazo para calcular la cuota";
+            }
+        }
+
+        // Ejecutar al cargar la página por si volvió con datos tras un error de validación
+        actualizarCuota();
+    </script>
+}
